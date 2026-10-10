@@ -1,0 +1,18 @@
+{
+  "source": "github: https://github.com/kumarchitnis-cpu/bigbasket-ITasset (React SPA + Express + SQLite ITAM)",
+  "capabilities": [
+    { "capability": "Frontend workspace UI (13 tabs)", "source": "src/App.tsx + index.css", "outcome": "migrate", "status": "in_progress", "next_action": "Port to TanStack Start index route" },
+    { "capability": "Database schema (14 tables)", "source": "server/db.js", "outcome": "migrate", "status": "in_progress", "next_action": "Postgres migration on Lovable Cloud" },
+    { "capability": "Records (SQLite data)", "source": "server-data/itam.db (not in repo)", "outcome": "migrate", "status": "pending", "next_action": "Request CSV/JSON exports from user after preview" },
+    { "capability": "Auth (email/password + Google)", "source": "server/routes/auth.js", "outcome": "migrate", "status": "in_progress", "next_action": "Lovable Cloud email + Google sign-in; first user becomes admin" },
+    { "capability": "Role-based access (7 roles)", "source": "server/rbac.js", "outcome": "migrate", "status": "in_progress", "next_action": "user_roles table + RLS + security-definer RPCs" },
+    { "capability": "Asset lifecycle events", "source": "server/routes/assets.js", "outcome": "migrate", "status": "in_progress", "next_action": "record_asset_event RPC" },
+    { "capability": "Employee requests + write-offs review flows", "source": "server/routes/asset-workflows.js", "outcome": "migrate", "status": "in_progress", "next_action": "review RPCs with notifications" },
+    { "capability": "AI invoice extraction + assistant", "source": "server/openai.js", "outcome": "migrate", "status": "in_progress", "next_action": "Lovable AI Gateway server functions (no API key needed)" },
+    { "capability": "Document uploads", "source": "server/routes/documents.js", "outcome": "migrate", "status": "in_progress", "next_action": "Lovable Cloud storage bucket" },
+    { "capability": "User management (admin)", "source": "server/routes/users.js", "outcome": "migrate", "status": "in_progress", "next_action": "Admin server function with privileged client" },
+    { "capability": "Record number sequences (TKT/PR/GR/EAR)", "source": "server/db.js sequences", "outcome": "migrate", "status": "in_progress", "next_action": "Postgres sequences table + next_number()" },
+    { "capability": "Notifications + audit log + dashboard activity", "source": "server/routes/misc.js", "outcome": "migrate", "status": "in_progress", "next_action": "Tables + RLS" },
+    { "capability": "Render deployment (render.yaml)", "source": "render.yaml", "outcome": "replace", "status": "done", "next_action": "Replaced by Lovable hosting" }
+  ]
+}
