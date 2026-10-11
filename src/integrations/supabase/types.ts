@@ -825,6 +825,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      dashboard_activity: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
