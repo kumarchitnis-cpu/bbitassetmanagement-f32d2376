@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const MODEL = "google/gemini-3-flash-preview";
+const MODEL = "openai/gpt-6-astra";
 
 const EXTRACTION_PROMPT = `Extract invoice details from this document. Return only valid JSON with this exact shape: {"invoice_number": string|null, "vendor": string|null, "purchase_order": string|null, "invoice_date": "YYYY-MM-DD"|null, "due_date": "YYYY-MM-DD"|null, "currency": string|null, "subtotal": number|null, "tax": number|null, "total": number|null, "line_items": [{"description": string|null, "hsn": string|null, "quantity": number|null, "unit_price": number|null, "total": number|null}], "bank_details": {"name": string|null, "account": string|null, "ifsc": string|null, "branch": string|null}, "asset_details": [{"manufacturer": string|null, "model": string|null, "serial_number": string|null}], "confidence": number, "review_reason": string|null}. Include all line items and asset details found; use empty arrays if none. Bank details must be null when not present. Confidence must be 0-100. Use review_reason for missing critical fields, unreadable values, or totals that do not reconcile. Never invent values.`;
 
@@ -12,7 +12,7 @@ async function callGateway(body: unknown, featureName: string): Promise<string> 
   const response = await fetch(GATEWAY_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...(body as object), reasoning_effort: "low" }),
   });
   if (!response.ok) {
     const text = await response.text();
