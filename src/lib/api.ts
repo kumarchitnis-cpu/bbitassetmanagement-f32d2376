@@ -262,7 +262,7 @@ async function handleGet(path: string): Promise<unknown> {
     return (data ?? []).map(serializeDocument);
   }
   if (path === "/api/assistant/status") {
-    return { configured: true, model: "google/gemini-3-flash-preview" };
+    return { configured: true, model: "openai/gpt-6-astra" };
   }
   if (path === "/api/auth/me") {
     return currentUser();
