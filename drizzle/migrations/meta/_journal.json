@@ -15,6 +15,20 @@
       "when": 1791719556782,
       "tag": "0001_dashboard_activity_fn",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791890575018,
+      "tag": "0002_add_assignments_and_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791890608841,
+      "tag": "0003_fix_write_off_review_asset_fields",
+      "breakpoints": true
     }
   ]
 }

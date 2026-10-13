@@ -269,6 +269,51 @@ export type Database = {
         }
         Relationships: []
       }
+      it_employee_asset_assignments: {
+        Row: {
+          asset_model: string
+          created_at: string
+          created_by: string
+          department: string
+          designation: string
+          doj: string
+          employee_id: string
+          employee_name: string
+          id: string
+          remarks: string
+          serial_number: string
+          updated_at: string
+        }
+        Insert: {
+          asset_model?: string
+          created_at?: string
+          created_by: string
+          department?: string
+          designation?: string
+          doj?: string
+          employee_id: string
+          employee_name: string
+          id?: string
+          remarks?: string
+          serial_number: string
+          updated_at?: string
+        }
+        Update: {
+          asset_model?: string
+          created_at?: string
+          created_by?: string
+          department?: string
+          designation?: string
+          doj?: string
+          employee_id?: string
+          employee_name?: string
+          id?: string
+          remarks?: string
+          serial_number?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       it_employee_asset_requests: {
         Row: {
           category: string
@@ -672,6 +717,24 @@ export type Database = {
         }
         Relationships: []
       }
+      workspace_settings: {
+        Row: {
+          id: string
+          settings: Json
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          settings?: Json
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          settings?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -684,6 +747,19 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      asset_assignment_upsert: {
+        Args: {
+          p_assignment_id: string
+          p_department: string
+          p_designation: string
+          p_doj: string
+          p_employee_id: string
+          p_employee_name: string
+          p_remarks: string
+          p_serial_number: string
+        }
+        Returns: string
       }
       audit_log: {
         Args: {
@@ -826,6 +902,10 @@ export type Database = {
         }
       }
       dashboard_activity: { Args: never; Returns: Json }
+      employee_request_review: {
+        Args: { p_note: string; p_request_id: string; p_status: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -949,6 +1029,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      write_off_review: {
+        Args: { p_note: string; p_request_id: string; p_status: string }
+        Returns: undefined
       }
     }
     Enums: {

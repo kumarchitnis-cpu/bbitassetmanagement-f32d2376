@@ -271,7 +271,7 @@ async function handleGet(path: string): Promise<unknown> {
 }
 
 async function handlePost(path: string, body: unknown): Promise<unknown> {
-  const payload = (body ?? {}) as Record<string, unknown>;
+  const payload = (body ?? {}) as Record<string, any>;
   if (path === "/api/assets") {
     const { data, error } = await supabase.rpc("register_asset", { _asset: payload });
     if (error) fail(error);
@@ -281,7 +281,7 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
   if (assetEventMatch) {
     const { data, error } = await supabase.rpc("record_asset_event", {
       _asset_id: assetEventMatch[1],
-      _event_type: String(payload.event_type ?? ""),
+      _event_type: String(payload['event_type'] ?? ""),
       _payload: payload,
     });
     if (error) fail(error);
@@ -292,17 +292,17 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
     const { data, error } = await supabase
       .from("it_invoices")
       .insert({
-        invoice_number: String(payload.invoice_number ?? "").trim(),
-        vendor: String(payload.vendor ?? "").trim(),
-        purchase_order: String(payload.purchase_order ?? "").trim(),
-        total: Number(payload.total) || 0,
-        currency_code: String(payload.currency_code ?? "INR"),
-        status: String(payload.status ?? "PENDING"),
-        confidence: Math.max(0, Math.min(100, Number(payload.confidence) || 0)),
-        issue: (payload.issue as string) || null,
-        invoice_date: String(payload.invoice_date ?? new Date().toISOString().slice(0, 10)),
-        extracted_fields: (payload.extracted_fields as Record<string, unknown>) ?? {},
-        document_id: (payload.document_id as string) || null,
+        invoice_number: String(payload['invoice_number'] ?? "").trim(),
+        vendor: String(payload['vendor'] ?? "").trim(),
+        purchase_order: String(payload['purchase_order'] ?? "").trim(),
+        total: Number(payload['total']) || 0,
+        currency_code: String(payload['currency_code'] ?? "INR"),
+        status: String(payload['status'] ?? "PENDING"),
+        confidence: Math.max(0, Math.min(100, Number(payload['confidence']) || 0)),
+        issue: (payload['issue'] as string) || null,
+        invoice_date: String(payload['invoice_date'] ?? new Date().toISOString().slice(0, 10)),
+        extracted_fields: (payload['extracted_fields'] as Record<string, unknown>) ?? {},
+        document_id: (payload['document_id'] as string) || null,
       })
       .select()
       .single();
@@ -318,62 +318,62 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
   if (path === "/api/invoices/process") {
     const extraction = await extractInvoice({
       data: {
-        fileDataUrl: String(payload.fileDataUrl ?? payload.imageDataUrl ?? ""),
-        filename: payload.filename as string | undefined,
-        document_id: payload.document_id as string | undefined,
+        fileDataUrl: String(payload['fileDataUrl'] ?? payload['imageDataUrl'] ?? ""),
+        filename: payload['filename'] as string | undefined,
+        document_id: payload['document_id'] as string | undefined,
       },
     });
     return { extraction };
   }
   if (path === "/api/tickets") {
     const { data, error } = await supabase.rpc("create_ticket", {
-      _title: String(payload.title ?? ""),
-      _category: String(payload.category ?? "Other"),
-      _priority: String(payload.priority ?? "MEDIUM"),
-      _assignee: String(payload.assignee ?? "Service Desk"),
-      _requester: (payload.requester as string) ?? null,
-      _due_label: String(payload.due_label ?? "Due in 3 days"),
+      _title: String(payload['title'] ?? ""),
+      _category: String(payload['category'] ?? "Other"),
+      _priority: String(payload['priority'] ?? "MEDIUM"),
+      _assignee: String(payload['assignee'] ?? "Service Desk"),
+      _requester: (payload['requester'] as string) ?? null,
+      _due_label: String(payload['due_label'] ?? "Due in 3 days"),
     });
     if (error) fail(error);
     return data;
   }
   if (path === "/api/purchase-requests") {
     const { data, error } = await supabase.rpc("create_purchase_request", {
-      _title: String(payload.title ?? ""),
-      _department: String(payload.department ?? ""),
-      _amount: Number(payload.amount) || 0,
-      _needed_by: String(payload.needed_by ?? ""),
-      _requester: (payload.requester as string) ?? null,
+      _title: String(payload['title'] ?? ""),
+      _department: String(payload['department'] ?? ""),
+      _amount: Number(payload['amount']) || 0,
+      _needed_by: String(payload['needed_by'] ?? ""),
+      _requester: (payload['requester'] as string) ?? null,
     });
     if (error) fail(error);
     return data;
   }
   if (path === "/api/receipts") {
     const { data, error } = await supabase.rpc("create_receipt", {
-      _purchase_order: String(payload.purchase_order ?? ""),
-      _vendor: String(payload.vendor ?? ""),
-      _received_date: String(payload.received_date ?? new Date().toISOString().slice(0, 10)),
-      _ordered: Number(payload.ordered_quantity) || 0,
-      _accepted: Number(payload.accepted_quantity) || 0,
-      _rejected: Number(payload.rejected_quantity) || 0,
-      _discrepancy_note: (payload.discrepancy_note as string) ?? null,
+      _purchase_order: String(payload['purchase_order'] ?? ""),
+      _vendor: String(payload['vendor'] ?? ""),
+      _received_date: String(payload['received_date'] ?? new Date().toISOString().slice(0, 10)),
+      _ordered: Number(payload['ordered_quantity']) || 0,
+      _accepted: Number(payload['accepted_quantity']) || 0,
+      _rejected: Number(payload['rejected_quantity']) || 0,
+      _discrepancy_note: (payload['discrepancy_note'] as string) ?? null,
     });
     if (error) fail(error);
     return data;
   }
   if (path === "/api/workflows/employee-requests") {
     const { data, error } = await supabase.rpc("create_employee_request", {
-      _category: String(payload.category ?? ""),
-      _justification: String(payload.justification ?? ""),
-      _needed_by: String(payload.needed_by ?? ""),
+      _category: String(payload['category'] ?? ""),
+      _justification: String(payload['justification'] ?? ""),
+      _needed_by: String(payload['needed_by'] ?? ""),
     });
     if (error) fail(error);
     return data;
   }
   if (path === "/api/workflows/write-offs") {
     const { data, error } = await supabase.rpc("create_write_off", {
-      _asset_id: String(payload.asset_id ?? ""),
-      _reason: String(payload.reason ?? ""),
+      _asset_id: String(payload['asset_id'] ?? ""),
+      _reason: String(payload['reason'] ?? ""),
     });
     if (error) fail(error);
     return data;
@@ -383,14 +383,14 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
     const { data, error } = await supabase
       .from("it_maintenance_records")
       .insert({
-        asset_id: String(payload.asset_id ?? ""),
-        issue: String(payload.issue ?? ""),
-        provider: String(payload.provider ?? "In-house"),
-        priority: String(payload.priority ?? "MEDIUM"),
-        status: String(payload.status ?? "OPEN"),
-        cost: Number(payload.cost) || 0,
-        downtime_hours: Number(payload.downtime_hours) || 0,
-        notes: (payload.notes as string) || null,
+        asset_id: String(payload['asset_id'] ?? ""),
+        issue: String(payload['issue'] ?? ""),
+        provider: String(payload['provider'] ?? "In-house"),
+        priority: String(payload['priority'] ?? "MEDIUM"),
+        status: String(payload['status'] ?? "OPEN"),
+        cost: Number(payload['cost']) || 0,
+        downtime_hours: Number(payload['downtime_hours']) || 0,
+        notes: (payload['notes'] as string) || null,
         created_by: user.id,
       })
       .select()
@@ -402,23 +402,23 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
   if (path === "/api/users") {
     return adminCreateUser({
       data: {
-        full_name: String(payload.full_name ?? ""),
-        email: String(payload.email ?? ""),
-        password: String(payload.password ?? ""),
-        department: String(payload.department ?? "General"),
-        role: String(payload.role ?? "employee"),
+        full_name: String(payload['full_name'] ?? ""),
+        email: String(payload['email'] ?? ""),
+        password: String(payload['password'] ?? ""),
+        department: String(payload['department'] ?? "General"),
+        role: String(payload['role'] ?? "employee"),
       },
     });
   }
   if (path === "/api/assistant/chat") {
-    const answer = await assistantChat({ data: { question: String(payload.question ?? "") } });
+    const answer = await assistantChat({ data: { question: String(payload['question'] ?? "") } });
     return answer;
   }
   throw new ApiError(404, `Unknown endpoint: ${path}`);
 }
 
 async function handlePut(path: string, body: unknown): Promise<unknown> {
-  const payload = (body ?? {}) as Record<string, unknown>;
+  const payload = (body ?? {}) as Record<string, any>;
   const assetMatch = path.match(/^\/api\/assets\/([^/]+)$/);
   if (assetMatch) {
     const writable = [
@@ -491,8 +491,8 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
   if (earMatch) {
     const { data, error } = await supabase.rpc("review_employee_request", {
       _id: earMatch[1],
-      _decision: String(payload.status ?? ""),
-      _note: (payload.review_note as string) ?? null,
+      _decision: String(payload['status'] ?? ""),
+      _note: (payload['review_note'] as string) ?? null,
     });
     if (error) fail(error);
     return data;
@@ -501,8 +501,8 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
   if (woMatch) {
     const { data, error } = await supabase.rpc("review_write_off", {
       _id: woMatch[1],
-      _decision: String(payload.status ?? ""),
-      _note: (payload.review_note as string) ?? null,
+      _decision: String(payload['status'] ?? ""),
+      _note: (payload['review_note'] as string) ?? null,
     });
     if (error) fail(error);
     return data;
@@ -521,8 +521,8 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
   const profileMatch = path.match(/^\/api\/profiles\/([^/]+)$/);
   if (profileMatch) {
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if ("full_name" in payload && String(payload.full_name ?? "").trim()) updates.full_name = String(payload.full_name).trim();
-    if ("department" in payload && String(payload.department ?? "").trim()) updates.department = String(payload.department).trim();
+    if ("full_name" in payload && String(payload['full_name'] ?? "").trim()) updates.full_name = String(payload['full_name']).trim();
+    if ("department" in payload && String(payload['department'] ?? "").trim()) updates.department = String(payload['department']).trim();
     const { error } = await supabase.from("profiles").update(updates).eq("id", profileMatch[1]);
     if (error) fail(error, 404);
     audit("UPDATE", "profile", profileMatch[1]);
@@ -531,10 +531,10 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
   const docMatch = path.match(/^\/api\/documents\/([^/]+)$/);
   if (docMatch) {
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if ("extraction_status" in payload) updates.extraction_status = payload.extraction_status;
-    if ("extracted_fields" in payload) updates.extracted_fields = payload.extracted_fields ?? {};
-    if ("confidence" in payload) updates.confidence = Number(payload.confidence);
-    if ("review_reason" in payload) updates.review_reason = payload.review_reason || null;
+    if ("extraction_status" in payload) updates.extraction_status = payload['extraction_status'];
+    if ("extracted_fields" in payload) updates.extracted_fields = payload['extracted_fields'] ?? {};
+    if ("confidence" in payload) updates.confidence = Number(payload['confidence']);
+    if ("review_reason" in payload) updates.review_reason = payload['review_reason'] || null;
     const { data, error } = await supabase.from("app_documents").update(updates).eq("id", docMatch[1]).select().single();
     if (error) fail(error, 404);
     return serializeDocument(data);
@@ -543,13 +543,13 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
 }
 
 async function handlePatch(path: string, body: unknown): Promise<unknown> {
-  const payload = (body ?? {}) as Record<string, unknown>;
+  const payload = (body ?? {}) as Record<string, any>;
   const userMatch = path.match(/^\/api\/users\/([^/]+)$/);
   if (userMatch) {
     const { error } = await supabase.rpc("admin_update_user", {
       _user_id: userMatch[1],
-      _role: (payload.role as never) ?? null,
-      _active: typeof payload.active === "boolean" ? payload.active : null,
+      _role: (payload['role'] as never) ?? null,
+      _active: typeof payload['active'] === "boolean" ? payload['active'] : null,
     });
     if (error) fail(error);
     const { data: profile } = await supabase.from("profiles").select("*").eq("id", userMatch[1]).single();
