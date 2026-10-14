@@ -1,0 +1,2 @@
+CREATE POLICY "assignments_delete" ON public.it_employee_asset_assignments FOR DELETE TO authenticated
+  USING (public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'it_asset_manager'));

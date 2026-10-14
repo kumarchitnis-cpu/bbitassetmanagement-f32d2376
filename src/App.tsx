@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState , type ReactElement } from 'react';
 import {
   Activity,
   ArrowDownRight,
@@ -44,6 +44,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { ApiError, api, auth, setOnUnauthorized, type AppDocument, type AppUser, type WorkspaceSettings } from '@/lib/api';
+import { lovable } from '@/integrations/lovable';
 
 type Asset = {
   id: string;
@@ -1385,7 +1386,7 @@ function SettingsView({ user, onSaved }: { user: AppUser; onSaved: (user: AppUse
   }, [loadSettings]);
 
   const updateSetting = <K extends keyof WorkspaceSettings>(key: K, value: WorkspaceSettings[K]) => {
-    setSettings((current) => current ? { ...current, [key]: value } : current);
+    setSettings((current: WorkspaceSettings | null) => current ? { ...current, [key]: value } : current);
     setMessage(null);
     setError(null);
   };
@@ -1439,7 +1440,7 @@ function SettingsView({ user, onSaved }: { user: AppUser; onSaved: (user: AppUse
     <label className="settings-color-field" key={key}>{label}<span><input type="color" disabled={!isAdmin} value={settings[key]} onChange={(event) => updateSetting(key, event.target.value)} /><code>{settings[key]}</code></span></label>
   );
 
-  let sectionContent: JSX.Element;
+  let sectionContent: ReactElement;
   switch (section) {
     case 'Company':
       sectionContent = <><div className="settings-fields">{textInput('Name', 'companyName', 'text', true)}{textInput('Email', 'companyEmail', 'email')}{textInput('Phone', 'companyPhone', 'tel')}{textInput('Address', 'companyAddress')}<label>Currency<select disabled={!isAdmin} value={settings.currency} onChange={(event) => updateSetting('currency', event.target.value)}><option value="INR">INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="SGD">SGD — Singapore Dollar</option><option value="AED">AED — UAE Dirham</option></select></label>{textInput('Timezone', 'timezone', 'text', true)}</div></>;
