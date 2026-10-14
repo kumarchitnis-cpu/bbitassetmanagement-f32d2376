@@ -53,6 +53,7 @@ export type WorkspaceSettings = {
   approvalLevels: number;
   defaultApproverRole: string;
   autoApproveLimit: number;
+  purchaseOrderPrefix: string;
   paymentTermsDays: number;
   approvalThreshold: number;
   requirePurchaseOrder: boolean;
@@ -90,6 +91,7 @@ const SETTINGS_DEFAULTS: WorkspaceSettings = {
   approvalLevels: 2,
   defaultApproverRole: "approver",
   autoApproveLimit: 0,
+  purchaseOrderPrefix: "PO",
   paymentTermsDays: 30,
   approvalThreshold: 0,
   requirePurchaseOrder: false,
@@ -511,7 +513,7 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
   }
   if (path === "/api/workflows/employee-assignments") {
     const { data: assignmentId, error } = await supabase.rpc("asset_assignment_upsert", {
-      p_assignment_id: null,
+      p_assignment_id: null as never,
       p_employee_name: String(payload['employee_name'] ?? ""),
       p_employee_id: String(payload['employee_id'] ?? ""),
       p_designation: String(payload['designation'] ?? ""),
@@ -693,11 +695,10 @@ async function handlePatch(path: string, body: unknown): Promise<unknown> {
   const payload = (body ?? {}) as Record<string, any>;
   const userMatch = path.match(/^\/api\/users\/([^/]+)$/);
   if (userMatch) {
-    const { error } = await supabase.rpc("admin_update_user", {
-      _user_id: userMatch[1]!,
-      _role: (payload['role'] as never) ?? null,
-      _active: typeof payload['active'] === "boolean" ? payload['active'] : undefined,
-    });
+    const roleArgs: { _user_id: string; _role?: never; _active?: boolean } = { _user_id: userMatch[1]! };
+    if (typeof payload['role'] === "string") roleArgs._role = payload['role'] as never;
+    if (typeof payload['active'] === "boolean") roleArgs._active = payload['active'];
+    const { error } = await supabase.rpc("admin_update_user", roleArgs);
     if (error) fail(error);
     const { data: profile } = await supabase.from("profiles").select("*").eq("id", userMatch[1]!).single();
     const { data: roleRow } = await supabase.from("user_roles").select("role").eq("user_id", userMatch[1]!).single();
