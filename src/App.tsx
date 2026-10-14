@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState , type ReactElement } from 'react';
 import {
   Activity,
   ArrowDownRight,
@@ -44,6 +44,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { ApiError, api, auth, setOnUnauthorized, type AppDocument, type AppUser, type WorkspaceSettings } from '@/lib/api';
+import { lovable } from '@/integrations/lovable';
 
 type Asset = {
   id: string;
@@ -1385,7 +1386,7 @@ function SettingsView({ user, onSaved }: { user: AppUser; onSaved: (user: AppUse
   }, [loadSettings]);
 
   const updateSetting = <K extends keyof WorkspaceSettings>(key: K, value: WorkspaceSettings[K]) => {
-    setSettings((current) => current ? { ...current, [key]: value } : current);
+    setSettings((current: WorkspaceSettings | null) => current ? { ...current, [key]: value } : current);
     setMessage(null);
     setError(null);
   };
@@ -1439,7 +1440,7 @@ function SettingsView({ user, onSaved }: { user: AppUser; onSaved: (user: AppUse
     <label className="settings-color-field" key={key}>{label}<span><input type="color" disabled={!isAdmin} value={settings[key]} onChange={(event) => updateSetting(key, event.target.value)} /><code>{settings[key]}</code></span></label>
   );
 
-  let sectionContent: JSX.Element;
+  let sectionContent: ReactElement;
   switch (section) {
     case 'Company':
       sectionContent = <><div className="settings-fields">{textInput('Name', 'companyName', 'text', true)}{textInput('Email', 'companyEmail', 'email')}{textInput('Phone', 'companyPhone', 'tel')}{textInput('Address', 'companyAddress')}<label>Currency<select disabled={!isAdmin} value={settings.currency} onChange={(event) => updateSetting('currency', event.target.value)}><option value="INR">INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="SGD">SGD — Singapore Dollar</option><option value="AED">AED — UAE Dirham</option></select></label>{textInput('Timezone', 'timezone', 'text', true)}</div></>;
@@ -1718,15 +1719,15 @@ function AssetLifecycleDialog({ asset, canManage, onClose, onSaved }: { asset: A
     setBusy(true);
     setError(null);
     const body: Record<string, string> = { event_type: action };
-    if (action === 'ASSIGNED' || action === 'RETURNED' || action === 'TRANSFERRED') body.custodian = form.custodian;
-    if (action === 'TRANSFERRED' && form.location.trim() !== currentAsset.location) body.location = form.location;
+    if (action === 'ASSIGNED' || action === 'RETURNED' || action === 'TRANSFERRED') body['custodian'] = form.custodian;
+    if (action === 'TRANSFERRED' && form.location.trim() !== currentAsset.location) body['location'] = form.location;
     if (action === 'MAINTENANCE_STARTED') {
-      body.issue = form.issue;
-      body.provider = form.provider;
-      body.priority = form.priority;
+      body['issue'] = form.issue;
+      body['provider'] = form.provider;
+      body['priority'] = form.priority;
     }
-    if (action === 'AUDITED') body.condition = form.condition;
-    if (['QUARANTINED', 'RETIRED', 'AUDITED', 'MAINTENANCE_COMPLETED'].includes(action)) body.notes = form.notes;
+    if (action === 'AUDITED') body['condition'] = form.condition;
+    if (['QUARANTINED', 'RETIRED', 'AUDITED', 'MAINTENANCE_COMPLETED'].includes(action)) body['notes'] = form.notes;
     try {
       const updated = await api.post<Asset>(`/api/assets/${encodeURIComponent(asset.id)}/events`, body);
       setCurrentAsset(updated);
@@ -1806,7 +1807,7 @@ function InvoiceTable({ invoices, compact = false, canManage = false, canDelete 
 function MetricCard({ label, value, note, icon: Icon, tone, trend, down }: { label: string; value: string; note: string; icon: typeof Box; tone: string; trend?: string; down?: boolean }) { return <div className="metric-card"><div className={`metric-icon ${tone}`}><Icon size={18} /></div><div className="metric-label">{label}</div><div className="metric-value-row"><strong>{value}</strong>{trend && <span className={`trend ${down ? 'down' : ''}`}>{down ? <ArrowDownRight size={13} /> : <ArrowUpRight size={13} />}{trend}</span>}</div><div className="metric-note">{note}</div></div>; }
 function MiniStat({ label, value, tone }: { label: string; value: string; tone: string }) { return <div className="mini-stat"><span className={`mini-dot ${tone}`}></span><div><span>{label}</span><strong>{value}</strong></div></div>; }
 function PanelHeader({ title, subtitle, action, onAction }: { title: string; subtitle?: string; action?: string; onAction?: () => void }) { return <div className="panel-header"><div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>{action && <button className="text-button" onClick={onAction}>{action} <ArrowUpRight size={14} /></button>}</div>; }
-function PageTitle({ eyebrow, title, copy, action, icon: Icon, onAction }: { eyebrow: string; title: string; copy: string; action?: string; icon?: typeof Plus; onAction?: () => void }) { return <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="heading-copy">{copy}</p></div>{action && Icon && <button className="button button-primary" onClick={onAction}><Icon size={17} /> {action}</button>}</div>; }
+function PageTitle({ eyebrow, title, copy, action, icon: Icon, onAction }: { eyebrow: string; title: string; copy: string; action?: string | undefined; icon?: typeof Plus | undefined; onAction?: (() => void) | undefined }) { return <div className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="heading-copy">{copy}</p></div>{action && Icon && <button className="button button-primary" onClick={onAction}><Icon size={17} /> {action}</button>}</div>; }
 function StatusBadge({ status }: { status: string }) { const label = status.split('_').join(' '); return <span className={`status-badge ${status.toLowerCase()}`}><span></span>{label.charAt(0) + label.slice(1).toLowerCase()}</span>; }
 function PriorityBadge({ priority }: { priority: string }) { return <span className={`priority-badge ${priority.toLowerCase()}`}>{priority}</span>; }
 function LoadingState() { return <div className="state-card"><Loader2 size={23} className="spin" /><strong>Loading your workspace</strong><span>Gathering the latest operational data...</span></div>; }

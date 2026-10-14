@@ -46,7 +46,6 @@ export const adminCreateUser = createServerFn({ method: "POST" })
       _entity_type: "user",
       _entity_id: newUserId,
       _outcome: "SUCCESS",
-      _reason: null,
       _metadata: { role: data.role },
     });
 
@@ -92,7 +91,6 @@ export const adminDeleteUser = createServerFn({ method: "POST" })
       _entity_type: "profile",
       _entity_id: data.user_id,
       _outcome: "SUCCESS",
-      _reason: null,
     });
     return { ok: true };
   });
