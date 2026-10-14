@@ -53,6 +53,10 @@ export type WorkspaceSettings = {
   approvalLevels: number;
   defaultApproverRole: string;
   autoApproveLimit: number;
+  paymentTermsDays: number;
+  approvalThreshold: number;
+  requirePurchaseOrder: boolean;
+  notifyPurchaseRequests: boolean;
   notificationsEmail: boolean;
   notificationsInApp: boolean;
   notifyInvoices: boolean;
@@ -86,6 +90,10 @@ const SETTINGS_DEFAULTS: WorkspaceSettings = {
   approvalLevels: 2,
   defaultApproverRole: "approver",
   autoApproveLimit: 0,
+  paymentTermsDays: 30,
+  approvalThreshold: 0,
+  requirePurchaseOrder: false,
+  notifyPurchaseRequests: true,
   notificationsEmail: false,
   notificationsInApp: true,
   notifyInvoices: true,
@@ -168,7 +176,7 @@ function audit(action: string, entityType: string, entityId: string | null, reas
     _entity_type: entityType,
     _entity_id: entityId as string,
     _outcome: "SUCCESS",
-    _reason: reason ?? undefined,
+    _reason: reason ?? "",
   });
 }
 
@@ -550,8 +558,8 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
     ];
     const updates: Record<string, unknown> = {};
     for (const field of writable) if (field in payload) updates[field] = payload[field];
-    if ("confidence" in updates) updates.confidence = Math.max(0, Math.min(100, Number(updates.confidence) || 0));
-    if (updates.status === "PROCESSED") updates.approved_at = new Date().toISOString();
+    if ("confidence" in updates) updates['confidence'] = Math.max(0, Math.min(100, Number(updates['confidence']) || 0));
+    if (updates['status'] === "PROCESSED") updates['approved_at'] = new Date().toISOString();
     const { data, error } = await supabase.from("it_invoices").update(updates as never).eq("id", invoiceMatch[1]!).select().single();
     if (error) fail(error, 404);
     audit("UPDATE", "invoice", invoiceMatch[1]!);
@@ -602,7 +610,7 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
     const { data, error } = await supabase.rpc("review_employee_request", {
       _id: earMatch[1]!,
       _decision: String(payload['status'] ?? ""),
-      _note: (payload['review_note'] as string) ?? null,
+      _note: (payload['review_note'] as string) ?? "",
     });
     if (error) fail(error);
     return data;
@@ -612,7 +620,7 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
     const { data, error } = await supabase.rpc("review_write_off", {
       _id: woMatch[1]!,
       _decision: String(payload['status'] ?? ""),
-      _note: (payload['review_note'] as string) ?? null,
+      _note: (payload['review_note'] as string) ?? "",
     });
     if (error) fail(error);
     return data;
@@ -660,8 +668,8 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
   const profileMatch = path.match(/^\/api\/profiles\/([^/]+)$/);
   if (profileMatch) {
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if ("full_name" in payload && String(payload['full_name'] ?? "").trim()) updates.full_name = String(payload['full_name']).trim();
-    if ("department" in payload && String(payload['department'] ?? "").trim()) updates.department = String(payload['department']).trim();
+    if ("full_name" in payload && String(payload['full_name'] ?? "").trim()) updates['full_name'] = String(payload['full_name']).trim();
+    if ("department" in payload && String(payload['department'] ?? "").trim()) updates['department'] = String(payload['department']).trim();
     const { error } = await supabase.from("profiles").update(updates as never).eq("id", profileMatch[1]!);
     if (error) fail(error, 404);
     audit("UPDATE", "profile", profileMatch[1]!);
@@ -670,10 +678,10 @@ async function handlePut(path: string, body: unknown): Promise<unknown> {
   const docMatch = path.match(/^\/api\/documents\/([^/]+)$/);
   if (docMatch) {
     const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if ("extraction_status" in payload) updates.extraction_status = payload['extraction_status'];
-    if ("extracted_fields" in payload) updates.extracted_fields = payload['extracted_fields'] ?? {};
-    if ("confidence" in payload) updates.confidence = Number(payload['confidence']);
-    if ("review_reason" in payload) updates.review_reason = payload['review_reason'] || null;
+    if ("extraction_status" in payload) updates['extraction_status'] = payload['extraction_status'];
+    if ("extracted_fields" in payload) updates['extracted_fields'] = payload['extracted_fields'] ?? {};
+    if ("confidence" in payload) updates['confidence'] = Number(payload['confidence']);
+    if ("review_reason" in payload) updates['review_reason'] = payload['review_reason'] || null;
     const { data, error } = await supabase.from("app_documents").update(updates as never).eq("id", docMatch[1]!).select().single();
     if (error) fail(error, 404);
     return serializeDocument(data);
@@ -688,7 +696,7 @@ async function handlePatch(path: string, body: unknown): Promise<unknown> {
     const { error } = await supabase.rpc("admin_update_user", {
       _user_id: userMatch[1]!,
       _role: (payload['role'] as never) ?? null,
-      _active: typeof payload['active'] === "boolean" ? payload['active'] : null,
+      _active: typeof payload['active'] === "boolean" ? payload['active'] : undefined,
     });
     if (error) fail(error);
     const { data: profile } = await supabase.from("profiles").select("*").eq("id", userMatch[1]!).single();
@@ -836,7 +844,7 @@ async function handleUpload(path: string, file: File, extra: Record<string, stri
       mime_type: file.type,
       file_size: file.size,
       sha256,
-      document_type: extra.document_type || "OTHER",
+      document_type: extra['document_type'] || "OTHER",
       uploaded_by: user.id,
     })
     .select()

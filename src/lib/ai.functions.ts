@@ -145,13 +145,13 @@ export const extractInvoice = createServerFn({ method: "POST" })
     if (data.document_id) {
       const { data: doc } = await supabase.from("app_documents").select("id, uploaded_by").eq("id", data.document_id).single();
       if (doc && (doc.uploaded_by === userId || isAllowed || isFinance)) {
-        const confidence = Math.max(0, Math.min(100, Number(extraction.confidence) || 0));
-        const reviewReason = (extraction.review_reason as string) || null;
+        const confidence = Math.max(0, Math.min(100, Number(extraction['confidence']) || 0));
+        const reviewReason = (extraction['review_reason'] as string) || null;
         await supabase
           .from("app_documents")
           .update({
             extraction_status: confidence >= 85 && !reviewReason ? "VALIDATED" : "NEEDS_REVIEW",
-            extracted_fields: extraction,
+            extracted_fields: extraction as never,
             confidence,
             review_reason: reviewReason,
             updated_at: new Date().toISOString(),
@@ -159,5 +159,5 @@ export const extractInvoice = createServerFn({ method: "POST" })
           .eq("id", data.document_id);
       }
     }
-    return extraction;
+    return extraction as never;
   });

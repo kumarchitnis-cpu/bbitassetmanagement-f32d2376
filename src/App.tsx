@@ -1719,15 +1719,15 @@ function AssetLifecycleDialog({ asset, canManage, onClose, onSaved }: { asset: A
     setBusy(true);
     setError(null);
     const body: Record<string, string> = { event_type: action };
-    if (action === 'ASSIGNED' || action === 'RETURNED' || action === 'TRANSFERRED') body.custodian = form.custodian;
-    if (action === 'TRANSFERRED' && form.location.trim() !== currentAsset.location) body.location = form.location;
+    if (action === 'ASSIGNED' || action === 'RETURNED' || action === 'TRANSFERRED') body['custodian'] = form.custodian;
+    if (action === 'TRANSFERRED' && form.location.trim() !== currentAsset.location) body['location'] = form.location;
     if (action === 'MAINTENANCE_STARTED') {
-      body.issue = form.issue;
-      body.provider = form.provider;
-      body.priority = form.priority;
+      body['issue'] = form.issue;
+      body['provider'] = form.provider;
+      body['priority'] = form.priority;
     }
-    if (action === 'AUDITED') body.condition = form.condition;
-    if (['QUARANTINED', 'RETIRED', 'AUDITED', 'MAINTENANCE_COMPLETED'].includes(action)) body.notes = form.notes;
+    if (action === 'AUDITED') body['condition'] = form.condition;
+    if (['QUARANTINED', 'RETIRED', 'AUDITED', 'MAINTENANCE_COMPLETED'].includes(action)) body['notes'] = form.notes;
     try {
       const updated = await api.post<Asset>(`/api/assets/${encodeURIComponent(asset.id)}/events`, body);
       setCurrentAsset(updated);
