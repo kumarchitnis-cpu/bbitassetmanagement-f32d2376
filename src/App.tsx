@@ -1,3 +1,4 @@
+import type React from 'react';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -1294,7 +1295,7 @@ function SettingsView({ user, onSaved }: { user: AppUser; onSaved: (user: AppUse
     <label className="settings-color-field" key={key}>{label}<span><input type="color" disabled={!isAdmin} value={settings[key]} onChange={(event) => updateSetting(key, event.target.value)} /><code>{settings[key]}</code></span></label>
   );
 
-  let sectionContent: JSX.Element;
+  let sectionContent: React.ReactElement;
   switch (section) {
     case 'Company':
       sectionContent = <><div className="settings-fields">{textInput('Name', 'companyName', 'text', true)}{textInput('Email', 'companyEmail', 'email')}{textInput('Phone', 'companyPhone', 'tel')}{textInput('Address', 'companyAddress')}<label>Currency<select disabled={!isAdmin} value={settings.currency} onChange={(event) => updateSetting('currency', event.target.value)}><option value="INR">INR — Indian Rupee</option><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option><option value="SGD">SGD — Singapore Dollar</option><option value="AED">AED — UAE Dirham</option></select></label>{textInput('Timezone', 'timezone', 'text', true)}</div></>;

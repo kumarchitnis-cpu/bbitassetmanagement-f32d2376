@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { assistantChat, extractInvoice } from "@/lib/ai.functions";
+import { getGmailStatusFn, getManageEngineStatusFn, sendGmailTestFn, testManageEngineConnectionFn } from "@/lib/integrations.functions";
 import { adminCreateUser, adminDeleteUser } from "@/lib/admin.functions";
 
 export class ApiError extends Error {
@@ -366,6 +367,8 @@ async function handleGet(path: string): Promise<unknown> {
   if (path === "/api/assistant/status") {
     return { configured: true, model: "openai/gpt-6-astra" };
   }
+  if (path === "/api/integrations/manageengine") return getManageEngineStatusFn();
+  if (path === "/api/integrations/gmail") return getGmailStatusFn();
   if (path === "/api/auth/me") {
     return currentUser();
   }
@@ -530,6 +533,8 @@ async function handlePost(path: string, body: unknown): Promise<unknown> {
   if (path === "/api/vendors") {
     throw new ApiError(400, "Vendor management is not available in this workspace.");
   }
+  if (path === "/api/integrations/manageengine/test-connection") return testManageEngineConnectionFn();
+  if (path === "/api/integrations/gmail/test") return sendGmailTestFn();
   if (path === "/api/assistant/chat") {
     const answer = await assistantChat({ data: { question: String(payload['question'] ?? "") } });
     return answer;
