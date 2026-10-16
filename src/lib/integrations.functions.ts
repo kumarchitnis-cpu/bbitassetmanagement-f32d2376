@@ -10,7 +10,7 @@ const MANAGEENGINE_SCOPES = [
 ];
 const GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.send"];
 
-async function requireAdmin(supabase: { rpc: (fn: string) => Promise<{ data: unknown; error: unknown }> }) {
+async function requireAdmin(supabase: { rpc: (fn: "my_role") => PromiseLike<{ data: unknown }> }) {
   const { data } = await supabase.rpc("my_role");
   if (data !== "admin") throw new Error("Only workspace administrators can manage integrations.");
 }
