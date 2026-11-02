@@ -1675,6 +1675,7 @@ function InvoiceTable({ invoices, compact = false, canManage = false, canDelete 
 function InvoiceDetailsDialog({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
   const fields = invoice.extracted_fields;
   const items = Array.isArray(fields?.line_items) ? fields.line_items : [];
+  const assets = Array.isArray(fields?.asset_details) ? fields.asset_details : [];
   const bank = fields?.bank_details;
   return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="modal-card record-details-card" role="dialog" aria-modal="true" aria-labelledby="invoice-details-title">
     <div className="modal-header"><div><p className="eyebrow">Invoice record</p><h2 id="invoice-details-title">{invoice.invoice_number}</h2><span className="asset-modal-model">{formatDate(invoice.invoice_date)} · {formatInvoiceAmount(invoice.total, invoice.currency_code)}</span></div><button type="button" className="icon-button" onClick={onClose} aria-label="Close invoice details"><X size={18} /></button></div>
@@ -1682,6 +1683,7 @@ function InvoiceDetailsDialog({ invoice, onClose }: { invoice: Invoice; onClose:
     {invoice.issue && <div className="review-warning"><CircleAlert size={16} /><span>{invoice.issue}</span></div>}
     <section className="record-details-section"><h3>Line items</h3>{items.length ? <div className="invoice-line-item-list">{items.map((item, index) => <div key={`${item.hsn || 'item'}-${index}`}><span>{item.description || 'Item description not found'}{item.hsn ? ` · HSN ${item.hsn}` : ''}</span><small>{item.quantity ?? '—'} × {item.unit_price === null ? '—' : formatInvoiceAmount(item.unit_price, invoice.currency_code)}</small></div>)}</div> : <span className="invoice-detail-empty">No line items were recorded.</span>}</section>
     <section className="record-details-section"><h3>Bank details</h3><span>{bank ? [bank.name, bank.account ? `Account ending ${bank.account.slice(-4)}` : null, bank.ifsc, bank.branch].filter(Boolean).join(' · ') || 'No bank details were recorded.' : 'No bank details were recorded.'}</span></section>
+    <section className="record-details-section"><h3>Asset details</h3>{assets.length ? <div className="invoice-line-item-list">{assets.map((asset, index) => <div key={`asset-${index}`}><span>{[asset.manufacturer, asset.model].filter(Boolean).join(' · ') || 'Asset details incomplete'}</span><small>{asset.serial_number ? `Serial ${asset.serial_number}` : 'Serial not found'}</small></div>)}</div> : <span className="invoice-detail-empty">No asset details were recorded.</span>}</section>
     <div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Close</button></div>
   </div></div>;
 }
