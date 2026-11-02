@@ -1675,6 +1675,7 @@ function InvoiceTable({ invoices, compact = false, canManage = false, canDelete 
 function InvoiceDetailsDialog({ invoice, onClose }: { invoice: Invoice; onClose: () => void }) {
   const fields = invoice.extracted_fields;
   const items = Array.isArray(fields?.line_items) ? fields.line_items : [];
+  const assets = Array.isArray(fields?.asset_details) ? fields.asset_details : [];
   const bank = fields?.bank_details;
   return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><div className="modal-card record-details-card" role="dialog" aria-modal="true" aria-labelledby="invoice-details-title">
     <div className="modal-header"><div><p className="eyebrow">Invoice record</p><h2 id="invoice-details-title">{invoice.invoice_number}</h2><span className="asset-modal-model">{formatDate(invoice.invoice_date)} · {formatInvoiceAmount(invoice.total, invoice.currency_code)}</span></div><button type="button" className="icon-button" onClick={onClose} aria-label="Close invoice details"><X size={18} /></button></div>
