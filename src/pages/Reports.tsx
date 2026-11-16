@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { ApiError, api } from '@/lib/api';
 import { BarChart, ChartLegend, DonutChart, HorizontalBars, TrendChart } from '@/components/charts';
+import { DashboardView } from '@/pages/Dashboard';
 import {
   EmptyState,
   FilterSelect,
@@ -26,6 +27,7 @@ import {
 import { compactMoney, downloadBlob, downloadCsv, formatDate, groupCount, money, warrantyStatus } from '@/lib/format';
 import type {
   Asset,
+  DashboardData,
   DashboardMetrics,
   EmployeeAssetAssignment,
   EmployeeAssetRequest,
@@ -41,6 +43,7 @@ type ReportsProps = {
   receipts: InventoryReceipt[];
   writeOffs: WriteOffRequest[];
   metrics: DashboardMetrics | null;
+  activity: DashboardData;
 };
 
 type Range = '30' | '90' | '180' | '365';
@@ -86,7 +89,9 @@ function toExcelColumn(index: number) {
   return column;
 }
 
-export function ReportsView({ assets, invoices, requests, receipts, writeOffs, metrics }: ReportsProps) {
+const ignoreDashboardAction = () => {};
+
+export function ReportsView({ assets, invoices, requests, receipts, writeOffs, metrics, activity }: ReportsProps) {
   const [range, setRange] = useState<Range>('90');
   const [department, setDepartment] = useState('ALL');
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
@@ -94,7 +99,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
   const [exportFormat, setExportFormat] = useState<ExportFormat>('xlsx');
   const [exportBusy, setExportBusy] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [printReport, setPrintReport] = useState<(ReportDocument & { generatedAt: string }) | null>(null);
+  const [printReport, setPrintReport] = useState<(ReportDocument & { generatedAt: string; includeDashboard: boolean }) | null>(null);
 
   const departments = useMemo(
     () => [...new Set(assets.map((asset) => asset.department).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
@@ -379,7 +384,11 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
         );
         setExportDialogOpen(false);
       } else {
-        setPrintReport({ ...report, generatedAt: new Date().toLocaleString() });
+        setPrintReport({
+          ...report,
+          generatedAt: new Date().toLocaleString(),
+          includeDashboard: reportType === 'all',
+        });
         setExportDialogOpen(false);
       }
     } catch (error) {
@@ -598,7 +607,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
           </div>
           <p className="report-export-help">
             {reportType === 'all'
-              ? 'Includes complete asset details, employee assignments, write-off requests, and dashboard summaries.'
+                ? 'Includes the Operational Dashboard snapshot, complete asset details, employee assignments, write-off requests, and dashboard summaries.'
               : reportType === 'complete'
               ? 'Includes all asset fields and matching employee assignment details, linked by serial number.'
               : reportType === 'assets'
@@ -631,6 +640,30 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
           </header>
           <h1>{printReport.title}</h1>
           <p>Generated {printReport.generatedAt} · Department: {department === 'ALL' ? 'All departments' : department}</p>
+          {printReport.includeDashboard && (
+            <section className="report-print-dashboard">
+              <h2>Operational Dashboard Snapshot</h2>
+              <DashboardView
+                assets={assets}
+                invoices={invoices}
+                employeeRequests={requests}
+                writeOffs={writeOffs}
+                receipts={receipts}
+                metrics={metrics}
+                activity={activity}
+                onOpenAsset={ignoreDashboardAction}
+                onOpenAssets={ignoreDashboardAction}
+                onOpenEmployeeRequests={ignoreDashboardAction}
+                onOpenInvoices={ignoreDashboardAction}
+                onOpenWarranties={ignoreDashboardAction}
+                onOpenReports={ignoreDashboardAction}
+                onOpenWriteOffs={ignoreDashboardAction}
+                onOpenInventory={ignoreDashboardAction}
+                onOpenDeleted={ignoreDashboardAction}
+                onNavigate={ignoreDashboardAction}
+              />
+            </section>
+          )}
           {printReport.sections.map((section) => (
             <section className="report-print-section" key={section.title}>
               <h2>{section.title}</h2>

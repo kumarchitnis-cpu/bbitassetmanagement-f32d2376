@@ -2736,6 +2736,16 @@ textarea:focus-visible {
 }
 .report-print-brand strong { color: #111; font-size: 12pt; }
 .report-print-brand span { margin-top: 1mm; color: #555; font-size: 8pt; }
+.report-print-dashboard {
+  margin-bottom: 8mm;
+  break-after: page;
+  page-break-after: always;
+}
+.report-print-dashboard > h2 {
+  margin: 0 0 4mm;
+  color: #111;
+  font-size: 14pt;
+}
 @page report { size: landscape; margin: 10mm; }
 @media print {
   body:has(.report-print-sheet) * { visibility: hidden !important; }
@@ -2750,4 +2760,19 @@ textarea:focus-visible {
   .report-print-sheet th, .report-print-sheet td { padding: 2mm; border: .2mm solid #888; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
   .report-print-sheet th { background: #eee; }
   .report-print-sheet tr { break-inside: avoid; }
+  .report-print-dashboard .operations-dashboard { animation: none; }
+  .report-print-dashboard .operations-dashboard .page-heading { position: static; }
+  .report-print-dashboard .dashboard-metrics { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .report-print-dashboard .dashboard-overview-grid,
+  .report-print-dashboard .dashboard-chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-print-dashboard .dashboard-breakdown-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .report-print-dashboard .dashboard-recent-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
+  .report-print-dashboard .dashboard-reference-grid,
+  .report-print-dashboard .dashboard-panel,
+  .report-print-dashboard .metric-card { break-inside: avoid; page-break-inside: avoid; }
+  .report-print-dashboard .metric-card-link { cursor: default; }
+  .report-print-dashboard .panel-header button { display: none; }
+  .report-print-dashboard .dashboard-quick-actions button { cursor: default; }
+  .report-print-dashboard,
+  .report-print-dashboard * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

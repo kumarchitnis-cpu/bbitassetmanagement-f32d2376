@@ -648,7 +648,7 @@ function App() {
               {activeTab === 'User Management' && canManageUsers && <UserManagementView currentUser={user} />}
               {activeTab === 'Settings' && <SettingsView user={user} onSaved={setUser} />}
               {activeTab === 'Reports' && (
-                <ReportsView assets={assets} invoices={invoices} requests={employeeRequests} receipts={inventoryReceipts} writeOffs={writeOffRequests} metrics={dashboardMetrics} />
+                <ReportsView assets={assets} invoices={invoices} requests={employeeRequests} receipts={inventoryReceipts} writeOffs={writeOffRequests} metrics={dashboardMetrics} activity={dashboardActivity} />
               )}
               {activeTab === 'Deleted' && canViewDeleted && <DeletedRecordsView onRestored={() => void loadData(true)} />}
               {activeTab === 'AI Assistant' && <AssistantView onNavigate={(module) => showTab(module)} />}
