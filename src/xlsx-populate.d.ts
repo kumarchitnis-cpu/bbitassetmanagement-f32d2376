@@ -1,7 +1,7 @@
 declare module 'xlsx-populate/browser/xlsx-populate.js' {
   type XlsxRange = {
     value(values: unknown[][]): XlsxRange;
-    style(styles: { bold?: boolean; fill?: string; fontColor?: string }): XlsxRange;
+    style(styles: { bold?: boolean; fill?: string; fontColor?: string; fontSize?: number; italic?: boolean }): XlsxRange;
   };
 
   type XlsxSheet = {

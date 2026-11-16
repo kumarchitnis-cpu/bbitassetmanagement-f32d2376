@@ -2707,6 +2707,35 @@ textarea:focus-visible {
 .report-export-grid select { min-width: 0; border: 1px solid #dce6ea; border-radius: 6px; padding: 10px; color: #27465c; background: #fbfcfd; font-size: 12px; }
 .report-export-help { margin: 0; color: #718797; font-size: 11px; line-height: 1.6; }
 .report-print-sheet { display: none; }
+.report-print-brand {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  margin-bottom: 5mm;
+  padding-bottom: 3mm;
+  border-bottom: 1mm solid #a4cd39;
+}
+.report-print-logo {
+  position: relative;
+  flex: 0 0 14mm;
+  width: 14mm;
+  height: 14mm;
+  overflow: hidden;
+  border-radius: 2mm;
+}
+.report-print-logo img {
+  position: absolute;
+  top: -1.35mm;
+  left: -7.9mm;
+  width: 29.8mm;
+  max-width: none;
+}
+.report-print-brand strong,
+.report-print-brand span {
+  display: block;
+}
+.report-print-brand strong { color: #111; font-size: 12pt; }
+.report-print-brand span { margin-top: 1mm; color: #555; font-size: 8pt; }
 @page report { size: landscape; margin: 10mm; }
 @media print {
   body:has(.report-print-sheet) * { visibility: hidden !important; }

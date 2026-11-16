@@ -45,7 +45,7 @@ type ReportsProps = {
 
 type Range = '30' | '90' | '180' | '365';
 type ReportType = 'all' | 'complete' | 'assets' | 'employees' | 'writeoffs' | 'summary';
-type ExportFormat = 'csv' | 'pdf';
+type ExportFormat = 'xlsx' | 'csv' | 'pdf';
 type ReportSection = { title: string; headers: string[]; rows: (string | number)[][] };
 type ReportDocument = { title: string; sections: ReportSection[] };
 
@@ -91,7 +91,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
   const [department, setDepartment] = useState('ALL');
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [reportType, setReportType] = useState<ReportType>('all');
-  const [exportFormat, setExportFormat] = useState<ExportFormat>('csv');
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('xlsx');
   const [exportBusy, setExportBusy] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [printReport, setPrintReport] = useState<(ReportDocument & { generatedAt: string }) | null>(null);
@@ -275,6 +275,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
       ['Inventory', 'Goods receipts', receipts.length],
       ['Inventory', 'Accepted units', receipts.reduce((sum, receipt) => sum + receipt.accepted_quantity, 0)],
       ['Inventory', 'Rejected units', receipts.reduce((sum, receipt) => sum + receipt.rejected_quantity, 0)],
+      ['Dashboard', 'Deleted records', metrics?.deletedItems ?? 0],
     ],
   });
 
@@ -309,7 +310,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
     if (reportType === 'complete') return { title: 'Complete Asset and Employee Details', sections: [completeSection(assignments)] };
     if (reportType === 'summary') return { title: 'Current Dashboard Summary', sections: [summarySection(writeOffRecords)] };
     return {
-      title: 'All - Complete Report',
+      title: 'Complete Dashboard Report',
       sections: [assetSection(), employeeSection(assignments), writeOffSection(writeOffRecords, assignments), summarySection(writeOffRecords)],
     };
   };
@@ -325,35 +326,47 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
         ? await api.get<WriteOffRequest[]>('/api/workflows/write-offs')
         : writeOffs;
       const report = buildReportDocument(assignments, writeOffRecords);
-      if (exportFormat === 'csv') {
-        if (reportType === 'all') {
-          const { default: XlsxPopulate } = await import('xlsx-populate/browser/xlsx-populate.js');
-          const workbook = await XlsxPopulate.fromBlankAsync();
-          report.sections.forEach((section, index) => {
-            const sheetName = section.title.slice(0, 31);
-            const sheet = index === 0
-              ? workbook.sheet(0).name(sheetName)
-              : workbook.addSheet(sheetName);
-            const lastColumn = toExcelColumn(section.headers.length);
-            sheet.range(`A1:${lastColumn}1`).value([section.headers]);
-            sheet.range(`A1:${lastColumn}1`).style({ bold: true, fill: '1F5874', fontColor: 'FFFFFF' });
-            sheet.autoFilter(sheet.range(`A1:${lastColumn}${Math.max(section.rows.length + 1, 1)}`));
-            sheet.freezePanes(0, 1);
-            section.headers.forEach((header, columnIndex) => {
-              sheet.column(toExcelColumn(columnIndex + 1)).width(Math.min(Math.max(header.length + 4, 16), 32));
-            });
-            if (section.rows.length) {
-              sheet.range(`A2:${lastColumn}${section.rows.length + 1}`).value(section.rows);
-            }
+      const generatedAt = new Date();
+      const dateStamp = generatedAt.toISOString().slice(0, 10);
+      const reportFileType = reportType === 'all' ? 'complete-dashboard' : reportType;
+      if (exportFormat === 'xlsx') {
+        const { default: XlsxPopulate } = await import('xlsx-populate/browser/xlsx-populate.js');
+        const workbook = await XlsxPopulate.fromBlankAsync();
+        const departmentLabel = department === 'ALL' ? 'All departments' : department;
+        const metadata = `Generated ${generatedAt.toLocaleString()} · Department: ${departmentLabel}`;
+        report.sections.forEach((section, index) => {
+          const sheetName = section.title.slice(0, 31);
+          const sheet = index === 0
+            ? workbook.sheet(0).name(sheetName)
+            : workbook.addSheet(sheetName);
+          const lastColumn = toExcelColumn(section.headers.length);
+          const metadataCells = Array<string>(section.headers.length).fill('');
+          metadataCells[0] = metadata;
+          const brandCells = Array<string>(section.headers.length).fill('');
+          brandCells[0] = 'BIGBASKET ITAM';
+          const titleCells = Array<string>(section.headers.length).fill('');
+          titleCells[0] = report.title;
+          sheet.range(`A1:${lastColumn}1`).value([brandCells])
+            .style({ bold: true, fontSize: 14, fill: 'A4CD39', fontColor: '000000' });
+          sheet.range(`A2:${lastColumn}2`).value([titleCells])
+            .style({ bold: true, fontSize: 12, fontColor: 'ED1C24' });
+          sheet.range(`A3:${lastColumn}3`).value([metadataCells])
+            .style({ italic: true, fontSize: 9, fontColor: '666666' });
+          sheet.range(`A4:${lastColumn}4`).value([section.headers])
+            .style({ bold: true, fill: '000000', fontColor: 'FFFFFF' });
+          sheet.autoFilter(sheet.range(`A4:${lastColumn}${Math.max(section.rows.length + 4, 4)}`));
+          sheet.freezePanes(4, 1);
+          section.headers.forEach((header, columnIndex) => {
+            sheet.column(toExcelColumn(columnIndex + 1)).width(Math.min(Math.max(header.length + 4, 16), 32));
           });
-          const blob = await workbook.outputAsync({ type: 'blob' });
-          downloadBlob(
-            `bigbasket-itam-all-report-${new Date().toISOString().slice(0, 10)}.xlsx`,
-            blob,
-          );
-          setExportDialogOpen(false);
-          return;
-        }
+          if (section.rows.length) {
+            sheet.range(`A5:${lastColumn}${section.rows.length + 4}`).value(section.rows);
+          }
+        });
+        const blob = await workbook.outputAsync({ type: 'blob' });
+        downloadBlob(`bigbasket-itam-${reportFileType}-report-${dateStamp}.xlsx`, blob);
+        setExportDialogOpen(false);
+      } else if (exportFormat === 'csv') {
         const csvRows = report.sections.flatMap((section) => [
           [section.title],
           section.headers,
@@ -361,7 +374,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
           [],
         ]);
         downloadCsv(
-          `bigbasket-itam-${reportType}-report-${new Date().toISOString().slice(0, 10)}.csv`,
+          `bigbasket-itam-${reportFileType}-report-${dateStamp}.csv`,
           csvRows,
         );
         setExportDialogOpen(false);
@@ -566,7 +579,7 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
             <label>
               Report
               <select value={reportType} disabled={exportBusy} onChange={(event) => setReportType(event.target.value as ReportType)}>
-                <option value="all">All - Complete Report</option>
+                <option value="all">Complete Dashboard Report</option>
                 <option value="complete">Complete asset + employee details</option>
                 <option value="assets">Asset register details</option>
                 <option value="employees">Employee assignment details</option>
@@ -577,14 +590,15 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
             <label>
               Format
               <select value={exportFormat} disabled={exportBusy} onChange={(event) => setExportFormat(event.target.value as ExportFormat)}>
-                <option value="csv">{reportType === 'all' ? 'Spreadsheet (.xlsx, multiple sheets)' : 'CSV spreadsheet'}</option>
+                <option value="xlsx">Excel workbook (.xlsx)</option>
+                <option value="csv">CSV spreadsheet (.csv)</option>
                 <option value="pdf">PDF (print dialog)</option>
               </select>
             </label>
           </div>
           <p className="report-export-help">
             {reportType === 'all'
-              ? 'Includes complete asset details, employee assignments, write-off requests, and dashboard summaries. Spreadsheet export downloads an Excel workbook with a separate sheet for each report.'
+              ? 'Includes complete asset details, employee assignments, write-off requests, and dashboard summaries.'
               : reportType === 'complete'
               ? 'Includes all asset fields and matching employee assignment details, linked by serial number.'
               : reportType === 'assets'
@@ -596,9 +610,9 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
                     : 'Includes current dashboard totals and workflow summaries.'}
             {exportFormat === 'pdf'
               ? ' The browser print dialog will open; choose Save as PDF.'
-              : reportType !== 'all'
-                ? ''
-                : ' CSV cannot contain multiple sheets, so this report downloads as an .xlsx workbook.'}
+              : exportFormat === 'xlsx'
+                ? ' An Excel workbook downloads with a separate sheet for each report section.'
+                : ' A CSV file downloads with the selected report data.'}
           </p>
           {exportError && <InlineError message={exportError} />}
         </Modal>
@@ -606,6 +620,15 @@ export function ReportsView({ assets, invoices, requests, receipts, writeOffs, m
 
       {printReport && (
         <section className="report-print-sheet" aria-hidden="true">
+          <header className="report-print-brand">
+            <div className="report-print-logo">
+              <img src="/images/images.jpeg" alt="Bigbasket logo" />
+            </div>
+            <div>
+              <strong>Bigbasket ITAM</strong>
+              <span>Asset Management Report</span>
+            </div>
+          </header>
           <h1>{printReport.title}</h1>
           <p>Generated {printReport.generatedAt} · Department: {department === 'ALL' ? 'All departments' : department}</p>
           {printReport.sections.map((section) => (
