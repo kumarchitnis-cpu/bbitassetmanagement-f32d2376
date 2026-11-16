@@ -13,8 +13,8 @@ import {
   Settings2,
   XCircle,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
-  Search,
   Sparkles,
   LogOut,
   Menu,
@@ -101,6 +101,8 @@ type TopNavProps = {
   notifications: WorkspaceNotification[];
   onToggleMobileNav: () => void;
   mobileNavOpen: boolean;
+  navigationCollapsed: boolean;
+  onToggleSidebar: () => void;
   onSearch: (query: string) => void;
   onOpenSearch: () => void;
   searchBoxRef: RefObject<HTMLDivElement>;
@@ -126,6 +128,8 @@ export function TopNav({
   notifications,
   onToggleMobileNav,
   mobileNavOpen,
+  navigationCollapsed,
+  onToggleSidebar,
   onSearch,
   onOpenSearch,
   searchBoxRef,
@@ -271,14 +275,14 @@ export function TopNav({
             <div className="global-search-wrap" ref={searchBoxRef}>
               <div className={`global-search ${searchOpen ? 'search-active' : ''}`}>
                 <button type="button" className="search-trigger" aria-label="Open workspace search" onClick={onOpenSearch}>
-                  <Search size={17} />
+                  <Sparkles size={16} />
                 </button>
                 <input
                   ref={searchInputRef}
                   value={searchQuery}
                   onFocus={onOpenSearch}
                   onChange={(event) => onSearch(event.target.value)}
-                  placeholder="Search assets, invoices…"
+                  placeholder="Ask, navigate, or implement..."
                   aria-label="Search workspace"
                   aria-expanded={searchOpen}
                 />
@@ -395,10 +399,19 @@ export function TopNav({
         </button>
         <div className="sidebar-brand">
           <img className="brand-logo" src="/images/images.jpeg" alt="Bigbasket" />
-          <div>
-            <div className="brand-name">bigbasket</div>
-            <div className="brand-subtitle">IT OPERATIONS</div>
+          <div className="sidebar-brand-copy">
+            <div className="brand-name">Bigbasket ITAM</div>
+            <div className="brand-subtitle">{roleLabel(user.role)}</div>
           </div>
+          <button
+            type="button"
+            className="sidebar-collapse"
+            onClick={onToggleSidebar}
+            aria-label={navigationCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+            title={navigationCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+          >
+            {navigationCollapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
+          </button>
         </div>
         <nav className="sidebar-nav" aria-label="Mobile navigation">
           {filteredGroups.map((group) => (

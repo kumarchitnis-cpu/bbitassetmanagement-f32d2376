@@ -339,6 +339,7 @@ function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(
     () => window.matchMedia('(min-width: 801px)').matches,
   );
+  const [navigationCollapsed, setNavigationCollapsed] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
@@ -511,7 +512,7 @@ function App() {
   };
 
   return (
-    <div className={`app-shell ${mobileNavOpen ? 'mobile-nav-open' : ''}`}>
+    <div className={`app-shell ${mobileNavOpen ? 'mobile-nav-open' : ''} ${navigationCollapsed ? 'navigation-collapsed' : ''}`}>
       <TopNav
         activeTab={activeTab}
         onNavigate={showTab}
@@ -522,6 +523,8 @@ function App() {
         notifications={notifications}
         onToggleMobileNav={toggleNavigation}
         mobileNavOpen={mobileNavOpen}
+        navigationCollapsed={navigationCollapsed}
+        onToggleSidebar={() => setNavigationCollapsed((collapsed) => !collapsed)}
         onSearch={handleSearch}
         onOpenSearch={handleOpenSearch}
         searchBoxRef={searchBoxRef}
