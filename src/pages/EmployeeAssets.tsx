@@ -161,8 +161,8 @@ export function EmployeeAssetsView(props: {
         <section className="panel table-panel full-panel">
           <PanelHeader title="Employee directory" subtitle="Unique employees derived from assignments" />
           {uniqueEmployees.length === 0 ? <EmptyState text="No employees recorded yet." /> : (
-            <div className="data-table-wrap">
-              <table className="data-table">
+            <div className="data-table-wrap employee-directory-table-wrap">
+              <table className="data-table employee-directory-table">
                 <thead><tr><th>Employee</th><th>Employee ID</th><th>Designation</th><th>Department</th><th>Equipment count</th></tr></thead>
                 <tbody>
                   {uniqueEmployees.map((emp) => (
@@ -181,7 +181,7 @@ export function EmployeeAssetsView(props: {
         </section>
         <section className="panel table-panel full-panel module-panel-gap">
           <PanelHeader title="Unassigned stock" subtitle="Available assets with no assignment" />
-          <p className="heading-copy">Count: {unassignedStock.length}. Open the Assets module to assign.</p>
+          <p className="heading-copy unassigned-stock-copy">Count: {unassignedStock.length}. Open the Assets module to assign.</p>
         </section>
       </div>
       <div className="stat-strip employee-request-stats">
