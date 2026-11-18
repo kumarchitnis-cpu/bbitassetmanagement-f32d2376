@@ -1507,6 +1507,7 @@ button { cursor: pointer; }
 .report-filter-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0 0 16px; }
 .reports-stats { margin-bottom: 16px; }
 .reports-view .dashboard-chart-grid { margin-bottom: 16px; }
+.reports-view .reports-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
 .deleted-view .deleted-stats { margin-bottom: 16px; }
 .deleted-panel { overflow: hidden; }
 .role-count-badge { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-left: 6px; padding: 0 5px; border-radius: 999px; color: #5c8494; background: #eef3f5; font-size: 8px; font-weight: 800; }
@@ -1681,7 +1682,7 @@ body, .app-shell { color: var(--bb-ink); background: var(--bb-canvas); }
 .metric-label { color: var(--bb-muted); }
 .data-table th { color: #728074; background: #f7f9f5; }
 .data-table td { color: #4d5e50; }
-.data-table thead th { border-bottom-color: var(--bb-line); }
+.data-table thead th { border-bottom-color: var(--bb-line); text-align: center; }
 .data-table tbody tr { border-bottom-color: #edf1ea; }
 .data-table tbody tr:hover { background: #f8faf6; }
 .global-search { border-color: var(--bb-line); background: #fafbf9; }
